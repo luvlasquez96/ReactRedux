@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Fragment, useEffect } from 'react';
 import { uiActions } from './store/ui-slice';
 import Notification from './Notification(1)';
+import { fetchCartData } from './store/cart-slice';
 
 let isInitial = true;
 
@@ -14,6 +15,10 @@ function App() {
   const notification = useSelector(state => state.ui.notification);
 
   const cart = useSelector(state => state.cart);
+
+  useEffect(() => {
+    dispatch(fetchCartData());
+  }, [dispatch]);
 
   useEffect(() => {
     const sendCartData = async () => {
@@ -44,13 +49,17 @@ function App() {
       return;
     }
 
-  sendCartData().catch((error) => {
+    if (cart.changed) {
+      sendCartData().catch((error) => {
     dispatch(uiActions.showNotification({
       status: 'error',
       title: 'Error!',
       message: 'Sending cart data failed!'
     }));
   });
+    }
+
+  
 
   }, [cart, dispatch]);
 
